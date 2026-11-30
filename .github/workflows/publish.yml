@@ -86,7 +86,7 @@ jobs:
       - uses: ./.github/actions/setup-build
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      - name: Check release and assemble artifacts
+      - name: Check release and generate publication metadata
         run: ./gradlew :verifyRelease -PreleaseTag="$RELEASE_TAG"
       - name: Publish to GitHub Packages
         env:

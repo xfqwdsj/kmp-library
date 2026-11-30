@@ -36,7 +36,10 @@ validation and caching. First-party GitHub and Gradle actions supply CI tools.
 
 Use `./gradlew :publishLocal` for local integration. Remote entry points require
 `-PreleaseTag=<tag>`, a matching publication version and a clean checkout at that tag. Publication
-tasks depend on the same checks even when invoked directly through the module.
+tasks depend on the same checks even when invoked directly through the module. The release
+preflight generates each publication's POM and Gradle Module Metadata, which builds the
+artifacts required for that metadata before upload. Add library sources before running the
+release preflight so Kotlin/Native can produce the required KLIBs.
 
 Prepare a release with the manual draft workflow, selecting a tag, target branch or commit and an
 optional previous tag. It uses GitHub-generated release notes as the initial editable draft and
@@ -69,7 +72,7 @@ them; `verify` checks the table and its position in this final level-two section
 | `./gradlew :verifyTargets` | Runs verification and Kotlin target tests supported by the host. |
 | `./gradlew :verifyApple` | Runs Apple target tests. |
 | `./gradlew :verifyWindows` | Runs MinGW target tests. |
-| `./gradlew :verifyRelease` | Checks the release tag, clean checkout and library artifacts. |
+| `./gradlew :verifyRelease` | Checks the release tag and clean checkout and generates Maven publication metadata. |
 | `./gradlew :publishLocal` | Runs verification and publishes artifacts to Maven Local. |
 | `./gradlew :publishCentral` | Verifies the release and publishes to Maven Central. |
 | `./gradlew :publishPackages` | Verifies the release and publishes to GitHub Packages. |

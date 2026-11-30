@@ -1,3 +1,5 @@
+import org.gradle.api.publish.maven.tasks.GenerateMavenPom
+import org.gradle.api.publish.tasks.GenerateModuleMetadata
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
 
@@ -17,8 +19,8 @@ val commands =
         "verifyApple" to ("Runs Apple target tests." to listOf(":module:verifyApple")),
         "verifyWindows" to ("Runs MinGW target tests." to listOf(":module:verifyWindows")),
         "verifyRelease" to
-            ("Checks the release tag, clean checkout and library artifacts." to
-                listOf("checkReleaseVersion", "checkReleaseTree", ":module:assemble")),
+            ("Checks the release tag and clean checkout and generates Maven publication metadata." to
+                listOf("checkReleaseVersion", "checkReleaseTree")),
         "publishLocal" to
             ("Runs verification and publishes artifacts to Maven Local." to
                 listOf("verify", ":module:publishToMavenLocal")),
@@ -49,6 +51,12 @@ subprojects {
     plugins.withId("com.diffplug.spotless") {
         val formatting = tasks.named("spotlessCheck")
         verify.configure { dependsOn(formatting) }
+    }
+    plugins.withId("com.vanniktech.maven.publish") {
+        val metadata = tasks.withType<GenerateModuleMetadata>()
+        val poms = tasks.withType<GenerateMavenPom>()
+        rootProject.tasks.named("verifyRelease").configure { dependsOn(metadata, poms) }
+        rootProject.tasks.named("checkReleaseTree").configure { mustRunAfter(metadata, poms) }
     }
     tasks
         .matching { it.name.startsWith("publish") }
@@ -93,7 +101,7 @@ tasks.register("checkReleaseVersion") {
 }
 
 tasks.register("checkReleaseTree") {
-    mustRunAfter("verify", ":module:assemble", ":module:allTests")
+    mustRunAfter("verify", ":module:allTests")
     val tagInput = releaseTag
     val repository = layout.projectDirectory.asFile
     group = "verification"
